@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SOLAS &amp; LSA Code 救生艇筏 78 題互動測驗</title>
+<style>
+  :root {
+    --primary: #0f4c81;
+    --primary-light: #e8f1f8;
+    --accent: #0284c7;
+    --success: #15803d;
+    --success-bg: #dcfce7;
+    --danger: #b91c1c;
+    --danger-bg: #fee2e2;
+    --warn: #b45309;
+    --warn-bg: #fef3c7;
+    --dup: #0369a1;
+    --dup-bg: #e0f2fe;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+  header { background: var(--primary); color: #fff; padding: 16px 20px; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.12); }
+  .header-inner { max-width: 960px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+  header h1 { font-size: 1.2rem; font-weight: 700; }
+  .stats-bar { display: flex; gap: 14px; font-size: 0.9rem; align-items: center; }
+  .stat-pill { background: rgba(255,255,255,0.18); padding: 4px 10px; border-radius: 20px; }
+  .container { max-width: 960px; margin: 20px auto; padding: 0 16px 60px; }
+  .controls { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 18px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+  .btn-group { display: flex; flex-wrap: wrap; gap: 6px; }
+  button, select { font-family: inherit; font-size: 0.9rem; padding: 7px 13px; border-radius: 6px; border: 1px solid var(--border); background: #fff; color: var(--text); cursor: pointer; transition: all 0.15s; }
+  button:hover { background: var(--primary-light); border-color: var(--accent); }
+  button.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  button.btn-danger { color: var(--danger); border-color: #fca5a5; }
+  button.btn-danger:hover { background: var(--danger-bg); }
+  .progress-wrap { background: var(--border); height: 8px; border-radius: 4px; overflow: hidden; margin-bottom: 18px; }
+  .progress-fill { background: var(--accent); height: 100%; width: 0%; transition: width 0.25s; }
+  .q-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 22px; margin-bottom: 16px; }
+  .q-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; font-size: 0.85rem; }
+  .badge { padding: 2px 8px; border-radius: 4px; font-weight: 600; font-size: 0.8rem; }
+  .badge-num { background: var(--primary-light); color: var(--primary); }
+  .badge-cat { background: #f1f5f9; color: #475569; }
+  .badge-dup { background: var(--dup-bg); color: var(--dup); }
+  .badge-upd { background: var(--warn-bg); color: var(--warn); }
+  .badge-shuffle { background: #ede9fe; color: #5b21b6; }
+  .q-text { font-size: 1.08rem; font-weight: 600; margin-bottom: 16px; }
+  .flag-grid { display: grid; grid-template-columns: repeat(2, minmax(120px, 210px)); gap: 14px; margin: 12px 0 18px; }
+  .flag-box { display: flex; align-items: center; gap: 10px; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+  .flag-label { font-weight: 700; font-size: 1rem; color: var(--primary); min-width: 22px; }
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .opt-btn { text-align: left; padding: 12px 15px; border: 1.5px solid var(--border); border-radius: 8px; background: #fff; font-size: 0.98rem; display: flex; gap: 10px; align-items: flex-start; }
+  .opt-btn:hover:not(:disabled) { border-color: var(--accent); background: #f0f9ff; }
+  .opt-btn.correct { border-color: var(--success); background: var(--success-bg); color: #14532d; font-weight: 600; }
+  .opt-btn.wrong { border-color: var(--danger); background: var(--danger-bg); color: #7f1d1d; }
+  .opt-key { font-weight: 700; min-width: 22px; }
+  .explain-box { margin-top: 16px; padding: 14px 16px; border-radius: 8px; background: #f8fafc; border-left: 4px solid var(--primary); font-size: 0.94rem; }
+  .explain-box.is-upd { border-left-color: var(--warn); background: #fffbeb; }
+  .explain-box.is-dup { border-left-color: var(--dup); background: #f0f9ff; }
+  .nav-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 18px; }
+  .nav-bar button { padding: 10px 20px; font-weight: 600; }
+  .jump-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); gap: 6px; margin-top: 16px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; max-height: 220px; overflow-y: auto; }
+  .jump-item { padding: 5px 0; text-align: center; font-size: 0.82rem; border-radius: 5px; border: 1px solid var(--border); cursor: pointer; background: #fff; }
+  .jump-item.current { border: 2px solid var(--primary); font-weight: 700; }
+  .jump-item.done-ok { background: var(--success-bg); border-color: #86efac; color: var(--success); }
+  .jump-item.done-bad { background: var(--danger-bg); border-color: #fca5a5; color: var(--danger); }
+  .empty-state { text-align: center; padding: 40px 20px; color: var(--muted); background: var(--card); border-radius: 12px; border: 1px solid var(--border); }
+  .session-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; background: #f5f3ff; border: 1px solid #ddd6fe; color: #4c1d95; padding: 10px 14px; border-radius: 10px; margin-bottom: 14px; font-size: 0.9rem; }
+  .btn-shuffle { background: #6d28d9; color: #fff; border-color: #6d28d9; font-weight: 600; }
+  .btn-shuffle:hover { background: #5b21b6; border-color: #5b21b6; color: #fff; }
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); display: none; align-items: center; justify-content: center; z-index: 200; padding: 16px; }
+  .modal-backdrop.open { display: flex; }
+  .modal-box { background: var(--card); border-radius: 12px; padding: 22px; max-width: 380px; width: 100%; box-shadow: 0 12px 32px rgba(0,0,0,0.2); }
+  .modal-box h3 { font-size: 1.08rem; margin-bottom: 8px; }
+  .modal-box p { font-size: 0.92rem; color: var(--muted); margin-bottom: 18px; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+  @media (max-width: 600px) { .header-inner { flex-direction: column; align-items: flex-start; } .flag-grid { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <h1>SOLAS &amp; LSA Code 救生艇筏 78 題互動測驗</h1>
+    <div class="stats-bar">
+      <span class="stat-pill" id="stat-progress">已答: 0 / 78</span>
+      <span class="stat-pill" id="stat-acc">正確率: 0%</span>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="controls">
+    <div class="btn-group">
+      <button id="mode-practice" class="active" onclick="setMode('practice')">順序練習</button>
+      <button id="mode-random" onclick="setMode('random')">隨機測驗（亂序題+選項）</button>
+      <button id="mode-list" onclick="setMode('list')">全部展開瀏覽</button>
+      <button id="mode-wrong" onclick="setMode('wrong')">錯題重練（亂序）(<span id="wrong-count">0</span>)</button>
+      <button id="mode-flag" onclick="setMode('flag')">高頻重複與易錯題 (<span id="flag-count">0</span>)</button>
+    </div>
+    <div class="btn-group">
+      <select id="cat-filter" onchange="applyFilter()">
+        <option value="ALL">全部章節 (78題)</option>
+        <option value="救生艇構造與性能">救生艇構造與性能 (13)</option>
+        <option value="救生艇配備與下水">救生艇配備與下水 (10)</option>
+        <option value="配置比例、操演與檢修">配置比例、操演與檢修 (13)</option>
+        <option value="救生筏與海上撤離系統">救生筏與海上撤離系統 (9)</option>
+        <option value="救難艇規範">救難艇規範 (14)</option>
+        <option value="求救信號與GMDSS通信">求救信號與GMDSS通信 (17)</option>
+        <option value="海上搜救與冷水生存">海上搜救與冷水生存 (2)</option>
+      </select>
+      <button id="btn-reshuffle" class="btn-shuffle" style="display:none;" onclick="reshuffleSession()">重新洗牌</button>
+      <button class="btn-danger" onclick="openResetModal()">清除作答紀錄</button>
+    </div>
+  </div>
+
+  <div class="progress-wrap"><div class="progress-fill" id="progress-fill"></div></div>
+  <div id="session-bar-wrap"></div>
+  <div id="quiz-root"></div>
+  <div id="jump-wrap"></div>
+</div>
+
+<!-- 自訂清除確認視窗 -->
+<div id="reset-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="reset-modal-title">
+  <div class="modal-box">
+    <h3 id="reset-modal-title">清除作答紀錄</h3>
+    <p>確定要清除所有作答進度與錯題紀錄嗎？清除後將無法復原。</p>
+    <div class="modal-actions">
+      <button onclick="closeResetModal()">取消</button>
+      <button class="btn-danger" onclick="confirmResetAll()">確定清除</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const FLAG_SVG_Q44 = `
+<div class="flag-grid">
+  <div class="flag-box">
+    <span class="flag-label">A</span>
+    <svg width="84" height="56" viewBox="0 0 80 60" style="border:1px solid #94a3b8;">
+      <rect width="80" height="60" fill="#ffffff"/>
+      <rect x="0" y="0" width="20" height="15" fill="#1d4ed8"/><rect x="40" y="0" width="20" height="15" fill="#1d4ed8"/>
+      <rect x="20" y="15" width="20" height="15" fill="#1d4ed8"/><rect x="60" y="15" width="20" height="15" fill="#1d4ed8"/>
+      <rect x="0" y="30" width="20" height="15" fill="#1d4ed8"/><rect x="40" y="30" width="20" height="15" fill="#1d4ed8"/>
+      <rect x="20" y="45" width="20" height="15" fill="#1d4ed8"/><rect x="60" y="45" width="20" height="15" fill="#1d4ed8"/>
+    </svg>
+  </div>
+  <div class="flag-box">
+    <span class="flag-label">B</span>
+    <svg width="84" height="56" viewBox="0 0 80 60" style="border:1px solid #94a3b8;">
+      <rect x="0" y="0" width="80" height="12" fill="#1d4ed8"/>
+      <rect x="0" y="12" width="80" height="12" fill="#ffffff"/>
+      <rect x="0" y="24" width="80" height="12" fill="#dc2626"/>
+      <rect x="0" y="36" width="80" height="12" fill="#ffffff"/>
+      <rect x="0" y="48" width="80" height="12" fill="#1d4ed8"/>
+    </svg>
+  </div>
+  <div class="flag-box">
+    <span class="flag-label">C</span>
+    <svg width="84" height="56" viewBox="0 0 80 60" style="border:1px solid #94a3b8;">
+      <rect x="0" y="0" width="80" height="60" fill="#1d4ed8"/>
+      <rect x="14" y="11" width="52" height="38" fill="#ffffff"/>
+      <rect x="28" y="21" width="24" height="18" fill="#dc2626"/>
+    </svg>
+  </div>
+  <div class="flag-box">
+    <span class="flag-label">D</span>
+    <svg width="84" height="56" viewBox="0 0 80 60" style="border:1px solid #94a3b8;">
+      <rect x="0" y="0" width="80" height="60" fill="#ffffff"/>
+      <line x1="0" y1="0" x2="80" y2="60" stroke="#dc2626" stroke-width="11"/>
+      <line x1="80" y1="0" x2="0" y2="60" stroke="#dc2626" stroke-width="11"/>
+    </svg>
+  </div>
+</div>`;
+
+const RAW_DATA = [
+[1,"救生艇構造與性能","依SOLAS規定，備自供空氣維持裝置救生艇當所有入口及開口均關閉情況下航行時，艇內空氣應可保持安全和適宜於呼吸，且引擎正常運轉時間不少於幾分鐘？",["10分鐘","8分鐘","5分鐘","15分鐘"],0,"【LSA Code 4.8｜高頻重複題（同#26）】裝有自供空氣維持系統之救生艇，所有開口關閉時須能維持艇內安全適宜呼吸且引擎正常運轉不少於 10 分鐘（艇內壓力不得低於大氣壓且不得超過大氣壓 20 hPa）。","dup"],
+[2,"救生艇構造與性能","一艘20,000總噸之船舶，其救生艇應符合當船舶在平靜水面至少以多少節的速度前進時，能確實下水或被拖曳之足夠強度？",["2節","3節","6節","5節"],3,"【SOLAS III/33.2、LSA 4.4.1.3.2】凡 20,000 總噸及以上之貨船，其救生艇應具備在平靜水面船舶以高達 5 節前進速度航行時能安全下水之足夠強度。",""],
+[3,"配置比例、操演與檢修","依SOLAS規定，客船從事國際航程而非短程國際航程者，經主管機關許可得以具相同總容量的救生筏取代之情形下，其每舷側之救生艇至少應能容載多少之全船人員？",["25%","50%","100%","37.5%"],3,"【SOLAS III/21.1.1｜高頻重複題（同#54）】非短程國際客船原須每舷配備 50% 救生艇；經主管機關核准得以等量救生筏取代部分救生艇，但每舷救生艇容量仍不得低於全船人員之 37.5%。","dup"],
+[4,"配置比例、操演與檢修","依SOLAS規定，貨船上為全船人員所配置之全數救生艇筏，應能在發出棄船信號後之多少時間內載足全部人員及裝備完全降落水中？",["15分鐘","10分鐘","20分鐘","30分鐘"],1,"【SOLAS III/31.1.5】貨船全數救生艇筏應於發出棄船信號後 10 分鐘內完成載人與降落（對比：客船為 30 分鐘，SOLAS III/21.1.3）。",""],
+[5,"救生艇構造與性能","下列何者並非根據SOLAS規定之救生艇所應標示於艇外的標誌項目？",["可容載人數","艇艏纜長度","救生艇編號","船籍港"],1,"【LSA Code 4.4.9】救生艇外部應永久標示准許容載人數、所屬船名與船籍港（艇艏兩側大寫羅馬字）、空中可識別之船名與救生艇編號；不含艇艏纜長度。",""],
+[6,"配置比例、操演與檢修","依SOLAS規定，貨船除應配備一艘以上可容載全船總人數之全圍蔽式救生艇外，若救生筏並不易於在兩舷間相互搬移時，則其每舷側之救生筏的總容量應能容載多少之全船人員？",["37.5%","25%","50%","100%"],3,"【SOLAS III/31.1.2.2】貨船採船艉自由降落艇（100%）配置時，若救生筏不易於同一露天甲板兩舷間水平搬移，每舷救生筏總容量須各達全船 100%。",""],
+[7,"救生艇配備與下水","依SOLAS規定，除自由降落下水式救生艇之第二套下水措施外，每一下水設備之佈置，應使滿載人員及裝備的救生艇筏，能在船舶俯仰達X度，且向任一舷橫傾達Y度之不利情況下安全下水，則以下何者正確？",["X=20, Y=10","X=10, Y=10","X=10, Y=20","X=20, Y=20"],2,"【LSA Code 6.1.1.1】滿載救生艇筏應能在船舶縱傾（俯仰）達 10° 且向任一舷橫傾達 20° 之不利情況下安全下水。",""],
+[8,"救生艇構造與性能","救生艇之容載人數，根據SOLAS的規定超過多少人者將不予認可？",["100人","150人","185人","125人"],1,"【LSA Code 4.4.2.1｜最高頻重複題（同#24, #56）】任何救生艇核定容載人數超過 150 人者不予認可。","dup"],
+[9,"救生艇配備與下水","下列裝備中，何者為依SOLAS規定僅於全圍蔽式救生艇，但非為充氣式救生筏上所應具備者？",["雷達反射器","羅盤","海錨","日光信號鏡"],1,"【LSA 4.4.8 vs 4.1.5】救生艇須配發光羅盤（磁羅經），救生筏屬具不含羅盤；雷達反射器、海錨與日光信號鏡兩者皆備。",""],
+[10,"救生艇配備與下水","下列何種救生艇吊架之優點，係即使船隻最大傾斜至25°時仍能安全將救生艇放至水中？",["機械式","俯仰式","重力式","旋臂式"],2,"重力式吊架（Gravity Davit）藉自重滑出舷外並降放，不需依賴外部動力，即使大幅橫傾仍可安全放艇入水。",""],
+[11,"救生艇配備與下水","每艘滿載人員及裝備之救生艇的降落下水速度，依SOLAS規定不應小於公式 S = 0.4 + (0.02 × H) 所計算者。其中H值係指什麼高度？",["儲放位置至最輕航行吃水線","船舶空載下之最大乾舷","吊桿頂部至最輕航行吃水線","登艇甲板至最輕航行吃水線"],2,"【LSA Code 6.1.2.8】公式 S = 0.4 + 0.02H（m/s）中，H 為自吊桿頂部（吊架頭）至最輕航行吃水線之高度（公尺）。",""],
+[12,"配置比例、操演與檢修","依SOLAS規定，每艘救生艇（除自由降落下水式救生艇外）至少應每多久一次在棄船操演期間，連同其操作船員一起下水並操艇？",["二個月","一個月","六個月","三個月"],3,"【SOLAS III/19.3.4.3】一般救生艇至少應每 3 個月一次在棄船演習中連同操作船員下水並於水面操艇。",""],
+[13,"救生艇構造與性能","依SOLAS規定，當救生艇滿載人員與裝備，且所有引擎帶動之輔助裝置均在運轉時，於平靜水面上之前進速度至少應有幾節？",["10節","6節","3節","5節"],1,"【LSA Code 4.4.6.8】救生艇滿載且輔助裝置均運轉時，平靜水面之前進速度至少應達 6 節（並備足連續航行 24 小時之燃油）。",""],
+[14,"救生艇構造與性能","依LSA章程規定，救生艇靠近舷緣有舷邊開口者應有乾舷，該乾舷高度應至少是100毫米或救生艇長度的多少，兩者取大值？",["1.5%","1.0%","2.0%","2.5%"],0,"【LSA Code 4.4.5.2】50% 核定人員坐於中線一側時，舷邊開口至水線之乾舷至少應為救生艇長度的 1.5% 或 100 mm，取較大值。",""],
+[15,"救生艇構造與性能","依SOLAS規定，當救生艇滿載人員與裝備，且所有引擎帶動之輔助裝置均在運轉時，當拖有一艘滿載人員與裝備之25人份救生筏或其相當的負荷，於平靜水面上之前進速度至少應有幾節？",["5節","2節","6節","3節"],1,"【LSA Code 4.4.6.8｜高頻重複題（同#57）】救生艇拖曳一艘滿載 25 人救生筏或其相當負荷時，前進速度至少 2 節。","dup"],
+[16,"救生艇配備與下水","依SOLAS規定，每艘救生艇上若無任何海水除鹽或逆滲透淡化海水裝置，則應配置准許容載人數每人至少合計多少數量之淡水？",["3.0公升","2.0公升","1.5公升","5.0公升"],0,"【LSA Code 4.4.8.9】救生艇每人至少配備 3.0 公升淡水（有除鹽器可減 1 L；有手動逆滲透淡化器可減 2 L）。對比：救生筏 SOLAS A 包為每人 1.5 公升。",""],
+[17,"救生艇構造與性能","除自由降落下水式救生艇外，依SOLAS規定每艘以吊索下水之救生艇當滿載人員與裝備時其結構應能抵抗至少由多少高度投入水中而不致受損？",["2.0m","1.5m","4.5m","3.0m"],3,"【LSA Code 4.4.1.7】吊索下水式救生艇滿載時應能承受 3.5 m/s 側向撞擊船舷，以及自至少 3.0 m 高度墜落水面而不致受損。",""],
+[18,"救生艇配備與下水","依SOLAS規定，貨船上每艘救生艇之佈置應使全船人員能自登艇指示發出之時起算，不超過多少時間內登艇？",["2分鐘","3分鐘","10分鐘","5分鐘"],1,"【LSA Code 4.4.3.1】貨船救生艇應能於登艇指示發出後 3 分鐘內登艇完畢（客船救生艇為 10 分鐘，LSA 4.4.3.2）。",""],
+[19,"救難艇規範","依SOLAS規定，每艘救難艇至少能乘載幾位坐下人員及一位躺在擔架之人員？",["6","5","4","7"],1,"【LSA Code 5.1.1.3.2｜高頻重複題（同#61）】每艘救難艇應能乘載至少 5 名坐下人員及 1 名躺在擔架上之人員。","dup"],
+[20,"救生筏與海上撤離系統","依LSA章程規定，救生筏的構造使其至少自若干高度墜入水中後筏體與其設備仍可正常使用？",["18公尺","4.5公尺","20公尺","10公尺"],0,"【LSA Code 4.1.1.2】救生筏構造應能承受至少自 18 公尺高度投落入水（若實際儲放高度逾 18 m 則依實際高度試驗）仍可正常運作。",""],
+[21,"救生筏與海上撤離系統","救生筏之穩度，依SOLAS規定當其滿載人員及裝備時，應能在平靜水中以幾節之速度拖航？",["2節","3節","5節","1節"],1,"【LSA Code 4.1.1.5】救生筏滿載人員與裝備並放出一只海錨時，應能在平靜水中以 3 節速度安全拖航。",""],
+[22,"救生筏與海上撤離系統","海上撤離系統若裝設平台，其面積依LSA章程規定，應至少能足夠提供幾艘救生筏繫靠，以利人員順利登筏？",["3艘","1艘","5艘","2艘"],3,"【LSA Code 6.2.2.2.3｜高頻重複題（同#75）】海上撤離系統（MES）若裝設平台，應至少能同時繫泊 2 艘救生筏。","dup"],
+[23,"救生艇配備與下水","依SOLAS規定，每艘救生艇應備有兩條艇艏纜，其長度應不少於由救生艇儲放位置至最大乾舷距離之二倍或多少公尺，兩者以較大者為準？",["12m","30m","15m","18m"],2,"【LSA Code 4.4.8.7】救生艇 2 條艇艏纜長度不少於儲放位置至最輕航行吃水線距離之 2 倍或 15 公尺，取大值。",""],
+[24,"救生艇構造與性能","救生艇之容載人數，根據SOLAS的規定超過多少人者將不予認可？",["135","120","185","150"],3,"【LSA Code 4.4.2.1｜最高頻重複題（同#8, #56）】超過 150 人者不予認可。","dup"],
+[25,"求救信號與GMDSS通信","某EPIRB可發送406MHz遇險信號，並具備121.5MHz歸航功能。下列對兩者用途的說明何者正確？",["406 MHz供附近AIS接收機顯示目標，121.5 MHz供岸臺接收文字訊息","406 MHz經衛星系統傳送遇險警報，121.5 MHz協助終端歸航","兩者均須接收到搜救船X波段雷達詢問後才會發射","406 MHz供話音通話，121.5 MHz用於傳送船舶識別資料"],1,"【GMDSS / COSPAS-SARSAT】EPIRB 以 406 MHz 經衛星傳送數位遇險警報，並以 121.5 MHz 協助搜救飛機／艦艇進行近距離終端歸航（Homing）。",""],
+[26,"救生艇構造與性能","依SOLAS規定，備自供空氣維持裝置救生艇當所有入口及開口均關閉情況下航行時，艇內空氣應可保持安全和適宜於呼吸，且引擎正常運轉時間不少於幾分鐘？",["12分鐘","8分鐘","10分鐘","5分鐘"],2,"【LSA Code 4.8｜高頻重複題（同#1）】不少於 10 分鐘。","dup"],
+[27,"救生艇配備與下水","依SOLAS對於救生艇所應有之裝備，下列何者不正確？",["3把開罐器","每人合計至少1.5公升的淡水","2根艇艏纜","2個救生浮環"],1,"【LSA Code 4.4.8】救生艇應配備每人合計至少 3.0 公升淡水（1.5 公升為救生筏 SOLAS A 包標準）；其餘 3 把開罐器、2 條艇艏纜、2 個救生浮環皆正確。",""],
+[28,"救生艇配備與下水","每艘救生艇上依規定應配備有至少多少公升之植物油或魚油，以作為必要時的鎮浪之用？",["4.5","2.5","3.5","5.5"],0,"【法規演進提醒】傳統 SOLAS 1974 與我國舊船舶設備規則規定鎮浪油為 4.5 公升（約 1 英制加侖）。現行 LSA Code 4.4.8 已刪除鎮浪油項目，但考試遇此題仍選 4.5。","upd"],
+[29,"配置比例、操演與檢修","依SOLAS規定，船上各救生艇筏召集站之甲板空間，至少應滿足每人多少平方公尺？",["0.45","0.25","0.35","0.55"],2,"【SOLAS III/25】客船召集站甲板面積至少應為每人 0.35 平方公尺。",""],
+[30,"求救信號與GMDSS通信","根據救生艇筏或救難艇上之救生信號表，「發射紅色星光信號一枚」係用以表示下列何種意義？",["暫停在原處","此處登岸極危險","這是最佳登岸地點","已發現遇險者將立即進行援助"],1,"【SOLAS V/29 救生信號表】指導小艇登岸信號中，發射紅色星光信號 1 枚表示「此處登岸極危險」（綠色星光 1 枚表示「最佳登岸地點」）。",""],
+[31,"求救信號與GMDSS通信","發送海難「遇險信文」之前，在無線電話通信中以何字組先發送之？",["PAN PAN","MAYDAY","SOS","SECURITE"],1,"【ITU 無線電規則｜高頻重複題（同#76）】無線電話遇險冠詞為 MAYDAY（連說 3 次）；PAN PAN 為緊急、SECURITE 為安全、SOS 為電報摩斯碼。","dup"],
+[32,"救難艇規範","依SOLAS規定，每艘總噸位500以上之客船應如何配置符合相關規定的救難艇？",["任一舷各至少1艘","任一舷各至少2艘","至少2艘可置於任一舷","至少1艘可置於任一舷"],0,"【SOLAS III/21.2.1｜高頻重複題（同#64）】500 總噸及以上之客船應於每舷各至少配備 1 艘救難艇。","dup"],
+[33,"救難艇規範","依LSA規定，除具有足夠舷弧高的救難艇外，救難艇之艇艏均應設置至少多長的延伸遮蓋？",["15%艇長","10%艇長","20%艇長","12.5%艇長"],0,"【LSA Code 5.1.1.5｜高頻重複題（同#69）】救難艇艇艏延伸遮蓋長度至少應為艇長的 15%。","dup"],
+[34,"求救信號與GMDSS通信","船舶之應急信號中，下列何者為解除警報信號？",["一長聲六秒鐘","七短聲→一長聲","一長聲至少連續十秒鐘","三長聲"],0,"依海員應變部署標準信號：解除警報為「一長聲六秒鐘」（七短聲一長聲＝棄船／普遍緊急；連續長聲至少十秒＝火災警報；三長聲＝人員落水）。",""],
+[35,"配置比例、操演與檢修","依我國船舶設備規則，航行於國際航線且船艏部無上層建築之貨船，其船長至少大於多少公尺者，須於近船艏處設置一具可容載六人的救生筏？",["200","150","120","100"],3,"【SOLAS III/31.1.4 & 船舶設備規則】救生艇筏儲放位置距船艏或船艉逾 100 公尺者，須於遠端增設一具至少容載 6 人之救生筏。",""],
+[36,"求救信號與GMDSS通信","聽到遇險船的呼叫後，轉發遇險呼叫時Mayday Relay應說幾次？",["三次","次數不拘","一次","二次"],0,"【GMDSS 無線電話遇險轉發】發送遇險轉發呼叫時，MAYDAY RELAY 應連說 3 次。",""],
+[37,"求救信號與GMDSS通信","船舶之應急信號中，下列何者為人員落水信號？",["一長聲→二短聲","三長聲→二短聲","三長聲","七短聲→一長聲"],2,"人員落水（MOB）信號為三長聲（摩斯碼 O：— — —，對應 Oscar 旗）。",""],
+[38,"救生艇構造與性能","有關SOLAS公約對於自由降落下水式救生艇之規定，應使其滿載人員及裝備的情況下，當船舶向任一舷橫傾不少於多少度時，仍可自船艉安全釋放下水？",["10°","25°","15°","20°"],3,"【LSA Code 6.1.4.4】自由降落救生艇應能於船舶縱傾至少 10° 且向任一舷橫傾至少 20° 時自船艉安全釋放下水。",""],
+[39,"救難艇規範","依SOLAS規定，每艘救難艇其長度應不少於M公尺且不超過N公尺，則下列何者正確？",["M=3.8, N=8.5","M=5.8, N=8.3","M=3.8, N=8.3","M=5.8, N=8.5"],0,"【LSA Code 5.1.1.3.1】救難艇長度不得少於 3.8 公尺，且不得超過 8.5 公尺（快速救難艇為 6.0–8.5 m）。",""],
+[40,"救生筏與海上撤離系統","依SOLAS規定，每艘以吊索下水之救生筏當滿載人員與裝備時其結構應能抵抗側向衝擊船舷至少每秒多少公尺之衝擊速度？",["3.5","2.5","4.5","5.0"],0,"【LSA Code 4.1.6.1.1】吊索下水式救生筏滿載時應能抵抗側向撞擊船舷至少 3.5 m/s，及自至少 3 m 高度墜落水面。",""],
+[41,"求救信號與GMDSS通信","遇難信文之發送時機為下列何者？",["隨時都可使用","可用來測試頻道","只有立即需要援助才可發送","可用來演習"],2,"【ITU 無線電規則】遇險信文僅限船舶或人員處於嚴重迫切危險且需要立即援助時方可發送，嚴禁測試或演習誤發。",""],
+[42,"救難艇規範","根據LSA章程規定，救難艇當滿載人員與裝備時，在中浪海況下應能以最多不超過幾分鐘內吊放收回至船上？",["8分鐘","10分鐘","5分鐘","3分鐘"],2,"【SOLAS III/17.3｜高頻重複題（同#62）】救難艇滿載人員與裝備於中浪海況下，收回時間不得超過 5 分鐘。","dup"],
+[43,"海上搜救與冷水生存","落水者暴露在低溫水中，通常其體溫降低至幾度以下將出現失溫現象（Hypothermia）？",["33°C","36°C","30°C","35°C"],3,"【IMO 冷水生存指南】人體核心體溫降至 35°C 以下即進入失溫狀態（Hypothermia）。",""],
+[44,"求救信號與GMDSS通信","國際信號代碼意義中有關「需要幫助」，應以圖中何種旗幟代表？",["C","A","B","D"],3,"【國際信號代碼 ICS｜圖示題】圖 A＝N旗（否定）；圖 B＝C旗（肯定）；圖 C＝W旗（我需要醫療協助）；圖 D＝V旗（白底紅斜十字＝我需要幫助）。故應選代表圖 D 之選項。","upd"],
+[45,"求救信號與GMDSS通信","根據救生艇筏或救難艇上之救生信號表，下列信號何者係用以表示「這裡是最好的登岸地點」？",["發射紅色星光信號一枚","白旗一面或兩臂作上下運動","用燈光或發聲器發出摩斯代碼S","白旗一面或兩臂平伸作水平運動"],1,"【SOLAS V/29】「最佳登岸地點」為白旗／兩臂上下運動、白燈上下運動、綠星 1 枚或摩斯碼 K（— • —）；其餘三項皆表「此處登岸極危險」。",""],
+[46,"配置比例、操演與檢修","依SOLAS規定，船上每一充氣式救生筏及水力釋放組件之檢修期限，若未經主管機關特別認可或同意展延時，其間隔不應超過幾個月？",["15","24","12","17"],2,"【SOLAS III/20.8.1.1】充氣式救生筏與水力釋放組件檢修間隔原則上不超過 12 個月（經核准展延上限為 17 個月，見 #73）。",""],
+[47,"求救信號與GMDSS通信","國際性遇難信號在V.H.F.無線電話使用頻率為下列何者？",["836KHz","300KHz","156.8MHz","500KHz"],2,"【GMDSS】國際 VHF 無線電話遇險與安全呼叫頻道為 Ch.16，頻率 156.8 MHz。",""],
+[48,"求救信號與GMDSS通信","下列何者「非」根據1972國際海上避碰規則附錄IV，遇險信號之施放法？",["約每隔5分鐘，鳴放一次之槍砲聲或其他爆炸信號","以方旗一面及其上方或下方之球形物或類似球形之物所組成之信號","以N.C.表示之國際代碼遇難信號","船上施放之火焰，如燃燒彈、柏油桶、或油桶等"],0,"【COLREGs Annex IV 1(a)】槍砲聲或其他爆炸信號應為「約每隔 1 分鐘」鳴放一次，而非每隔 5 分鐘。",""],
+[49,"救生筏與海上撤離系統","某SOLAS A配備救生筏核定乘員為12人，未以核准除鹽設備替代淡水存量。依簡報所列基準，其淡水與應急口糧總配備量至少應為何？",["淡水18公升；口糧12,000 kJ","淡水36公升；口糧120,000 kJ","淡水18公升；口糧120,000 kJ","淡水36公升；口糧12,000 kJ"],2,"【LSA Code 4.1.5】SOLAS A 包救生筏為每人淡水 1.5 L（12×1.5＝18 L）與應急口糧 10,000 kJ（12×10,000＝120,000 kJ）。",""],
+[50,"配置比例、操演與檢修","某船若有超過25%的船員，未參加該特定船舶上個月之棄船及滅火演習，則依SOLAS規定該船最遲應在何時實施棄船及滅火演習？",["開航前","離港後12小時內","離港後48小時內","離港後24小時內"],3,"【SOLAS III/19.3.2】超過 25% 船員未參加該船上個月棄船與滅火演習者，須於離港後 24 小時內實施演習。",""],
+[51,"救生筏與海上撤離系統","海上撤離系統之性能依LSA章程規定，在蒲福氏風級至少達幾級之海況下，仍能提供令人滿意之撤離措施？",["8級","6級","5級","7級"],1,"【LSA Code 6.2.2.1.4｜高頻重複題（同#78）】海上撤離系統（MES）應能在至少蒲福氏風級 6 級海況下提供滿意撤離。","dup"],
+[52,"海上搜救與冷水生存","於海上進行人員搜救時，須至少「兩艘以上船舶同時進行」的，為下列何種搜救模式？",["平行搜救模式","正方形擴展搜救模式","扇形搜救模式","圓形搜救模式"],0,"【IAMSAR Manual Vol. III】平行搜救模式（Parallel Sweep Search, PS）用於廣大海域且目標位置不明確，由兩艘以上船舶平行推進同時搜索。",""],
+[53,"配置比例、操演與檢修","根據SOLAS規定，原則上自由降落下水式之救生艇，若無法依一般救生艇之降放次數下水時，至少應多久以自由降落下水方式下水？",["每十二個月","每三個月","每五個月","每六個月"],3,"【SOLAS III/19.3.4.4】自由降落艇每 3 個月登艇模擬下水，原則上至少每 6 個月自由降落下水（或以第二套方式下水操艇）一次。",""],
+[54,"配置比例、操演與檢修","依SOLAS規定，客船從事國際航程而非短程國際航程者，經主管機關許可得以具相同總容量的救生筏取代之情形下，其每舷側之救生艇至少應能容載多少之全船人員？",["50%","25%","100%","37.5%"],3,"【SOLAS III/21.1.1｜高頻重複題（同#3）】每舷救生艇容量不得少於全船人員之 37.5%。","dup"],
+[55,"配置比例、操演與檢修","依SOLAS規定，從事短程國際航行的客船應配備足夠數量之救生艇及救難艇，以供全船總人數於棄船使用時每艘救生艇或救難艇所需集結之救生筏至多不超過幾艘？",["5艘","6艘","12艘","9艘"],3,"【SOLAS III/21.3.2｜易混淆對比（見#65）】短程國際航行客船集結上限為 9 艘；一般（非短程）國際航行客船集結上限為 6 艘！","upd"],
+[56,"救生艇構造與性能","救生艇之容載人數，根據SOLAS的規定大於多少人者將不予認可？",["185","115","150","100"],2,"【LSA Code 4.4.2.1｜最高頻重複題（同#8, #24）】大於 150 人者不予認可。","dup"],
+[57,"救生艇構造與性能","依SOLAS規定，當救生艇滿載人員與裝備，且所有引擎帶動之輔助裝置均在運轉時，當拖有一艘滿載人員與裝備之25人份救生筏或其相當的負荷，於平靜水面上之前進速度至少應有幾節？",["3節","6節","2節","5節"],2,"【LSA Code 4.4.6.8｜高頻重複題（同#15）】至少 2 節。","dup"],
+[58,"救生艇配備與下水","下列裝備中，何者為依SOLAS規定僅於全圍蔽式救生艇，但非為充氣式救生筏上所應具備者？",["救生浮環","保溫用具","手搖泵","探照燈"],3,"【LSA 4.4.8.28｜易混淆提醒】救生艇應配 2,500 cd 連續點亮 3 小時之探照燈，救生筏僅配防水手電筒（充氣式救生筏另備手動打氣泵）。","upd"],
+[59,"求救信號與GMDSS通信","海難救助單位答覆遇險船舶，表示「你已被發現，將儘速前來救助」時，夜間應使用下列何種信號？",["火箭降落傘信號彈","手持紅光焰火","白色星簇火箭","橙色煙霧"],2,"【SOLAS V/29】救助單位答覆「已發現將儘速救助」：夜間為白色星簇火箭（每隔 1 分鐘發射 3 枚）；日間為橙色煙霧或聲光聯合信號 3 次。",""],
+[60,"救難艇規範","依SOLAS規定，每艘救難艇其長度應不超過多少公尺？",["8m","7.5m","8.5m","6m"],2,"【LSA Code 5.1.1.3.1】救難艇長度為 3.8 公尺以上、8.5 公尺以下。",""],
+[61,"救難艇規範","依SOLAS規定，每艘救難艇（非快速救難艇）至少能乘載幾位坐下人員及一位躺在擔架之人員？",["7","5","4","6"],1,"【LSA Code 5.1.1.3.2｜高頻重複題（同#19）】至少 5 位坐下人員及 1 位擔架人員。","dup"],
+[62,"救難艇規範","根據LSA章程規定，救難艇當滿載人員與裝備時，在中浪海況下應能以最多不超過幾分鐘內吊放收回至船上？",["8分鐘","5分鐘","10分鐘","3分鐘"],1,"【SOLAS III/17.3｜高頻重複題（同#42）】不超過 5 分鐘。","dup"],
+[63,"求救信號與GMDSS通信","搜救飛機指引救援船舶駛向遇難船舶時，何者為「已不需援助」的意思？",["飛機以低高度平行救援船航向直飛且不擺動機翼","飛機繞救援船舶至少一圈","飛機閃爍起降燈或飛航燈明滅2次","飛機以低高度橫越救援船艉航跡並搖擺機翼"],3,"【SOLAS V/29】搜救飛機低高度橫越救援船「船艉航跡」並搖擺機翼（或開關節流閥／改螺距），表示已不需援助；橫越「船艏前方」並擺翼則為引導跟隨。",""],
+[64,"救難艇規範","依SOLAS規定，每艘總噸位500以上之客船應如何配置符合相關規定的救難艇？",["至少2艘可置於任一舷","任一舷各至少2艘","至少1艘可置於任一舷","任一舷各至少1艘"],3,"【SOLAS III/21.2.1｜高頻重複題（同#32）】500 總噸及以上客船每舷各至少 1 艘。","dup"],
+[65,"配置比例、操演與檢修","依SOLAS規定，客船應配備足夠數量之救生艇及救難艇，以供全船總人數於棄船使用時每艘救生艇或救難艇所需集結之救生筏至多不超過幾艘？",["8艘","9艘","4艘","6艘"],3,"【SOLAS III/21.3.1｜易混淆對比（見#55）】一般國際航行客船集結上限為 6 艘（短程國際航行客船才放寬至 9 艘）。","upd"],
+[66,"求救信號與GMDSS通信","求生信號中，以下何者「並非」指導小艇登岸之信號？",["摩爾斯信號S","雙臂或手舉白旗一面作上下擺動","持白燈一盞作上下擺動","發送1枚綠色星簇之火箭信號"],0,"【SOLAS V/29｜題意提醒】其餘三項皆為指引「最佳登岸地點」之信號，唯摩爾斯信號 S（• • •）表示「此處登岸極危險（切勿登岸）」。","upd"],
+[67,"求救信號與GMDSS通信","船舶以燈號發出摩斯碼的那一字母，其意為「回覆從事搜救任務的飛機，表示已收到信號並能配合」？",["N","T","R","C"],1,"【SOLAS V/29】船舶回覆搜救飛機：燈號發摩斯碼 T（—）或升回答旗表示收到並能配合；發摩斯碼 N（— •）或升 N 旗表示無法配合。",""],
+[68,"救難艇規範","充氣型救難艇之構造，依SOLAS規定應能承受在所有海象下漂浮至少多少日數？",["21","14","45","30"],3,"【LSA Code 5.1.3.1.1】充氣式救難艇應能在所有海況下漂浮至少 30 天（與救生筏相同）。",""],
+[69,"救難艇規範","依LSA規定，除具有足夠舷弧高的救難艇外，救難艇之艇艏均應設置至少多長的延伸遮蓋？",["10%艇長","12.5%艇長","20%艇長","15%艇長"],3,"【LSA Code 5.1.1.5｜高頻重複題（同#33）】至少 15% 艇長。","dup"],
+[70,"救難艇規範","依SOLAS規定，救難艇（非快速救難艇）應能在滿載人員與裝備並保持至少6節之操縱速度下持續航行至少幾小時？",["8","4","6","3"],1,"【LSA Code 5.1.1.6】一般救難艇滿載時應能以至少 6 節速度持續航行至少 4 小時（對比：救生艇為 6 節 24 小時）。",""],
+[71,"救難艇規範","除救難艇之一般裝備外，依LSA規定充氣式救難艇尚應配備的附加裝備中，下列「何者為非」？",["至少二個救生浮環","至少一具海錨","至少二塊海綿","至少一把手斧"],3,"【LSA 5.1.2.3 vs 5.1.2.4｜易混淆提醒】「手斧」屬剛性救難艇之附加裝備，充氣式救難艇嚴禁帶銳利手斧以免刺破浮胎，改配浮動安全小刀與修補包。","upd"],
+[72,"救生筏與海上撤離系統","海上撤離系統之性能依LSA章程規定，客船從下達棄船命令開始最長不超過多少時間內，應使其設計容載人員全數從船上移送至充氣型救生筏？",["30分鐘","25分鐘","10分鐘","18分鐘"],0,"【LSA Code 6.2.2.1.2】海上撤離系統（MES）人員移送時間：客船不超過 30 分鐘、貨船不超過 10 分鐘。",""],
+[73,"配置比例、操演與檢修","依SOLAS規定，船上每一充氣式救生筏（除經主管機關認可之新型救生筏外）及海上撤離系統之檢修期限，經主管機關同意得最長展延至幾個月？",["17","24","12","30"],0,"【SOLAS III/20.8.1.1】正常檢修間隔 12 個月，經主管機關同意最長可展延至 17 個月。",""],
+[74,"求救信號與GMDSS通信","根據SOLAS的規定，商船於駕駛台或其附近應至少備有12個符合規定之何種遇險信號？",["White Star Signal","Red Hand Flares","Orange Floating Smoke Signal","Red Rocket Parachute Flares"],3,"【SOLAS III/6.3】所有商船駕駛台或其附近應備有至少 12 枚紅色火箭降落傘信號彈（Red Rocket Parachute Flares）。",""],
+[75,"救生筏與海上撤離系統","海上撤離系統若裝設平台，其面積依LSA章程規定，應至少能足夠提供幾艘救生筏繫靠，以利人員順利登筏？",["5艘","2艘","1艘","3艘"],1,"【LSA Code 6.2.2.2.3｜高頻重複題（同#22）】至少 2 艘。","dup"],
+[76,"求救信號與GMDSS通信","發送海難「遇險信文」之前，在無線電話通信中應以何字組先發送之？",["MAYDAY","SECURITE","SOS","PAN PAN"],0,"【ITU 無線電規則｜高頻重複題（同#31）】無線電話遇險冠詞為 MAYDAY。","dup"],
+[77,"救難艇規範","依LSA規定，當救難艇拖曳一艘船上所載的最大救生筏且滿載人員及裝備或相同負載時，該艇之拖曳速度至少應為幾節？",["4","2","5","3"],1,"【LSA Code 5.1.1.6】救難艇拖曳船上最大滿載救生筏之速度至少應達 2 節。",""],
+[78,"救生筏與海上撤離系統","海上撤離系統之性能依LSA章程規定，在蒲福氏風級至少達幾級之海況下，仍能提供令人滿意之撤離措施？",["6級","5級","8級","7級"],0,"【LSA Code 6.2.2.1.4｜高頻重複題（同#51）】至少達蒲福氏風級 6 級。","dup"]
+];
+
+const LETTERS = ["A", "B", "C", "D"];
+const DATA_MAP = new Map(RAW_DATA.map(q => [q[0], q]));
+
+let state = {
+  mode: "practice",
+  cat: "ALL",
+  idx: 0,
+  answers: JSON.parse(localStorage.getItem("solas_lsa_78_ans_v1") || "{}"),
+  sessionQueue: [],
+  sessionOptionMaps: {},
+  sessionAnswers: {}
+};
+
+function shuffleArray(arr) {
+  const copy = arr.slice();
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function isShuffleMode() {
+  return state.mode === "random" || state.mode === "wrong";
+}
+
+function buildSession(mode) {
+  const pool = RAW_DATA.filter(q => {
+    if (state.cat !== "ALL" && q[1] !== state.cat) return false;
+    if (mode === "wrong") {
+      const a = state.answers[q[0]];
+      return a !== undefined && a !== q[4];
+    }
+    return true;
+  });
+  state.sessionQueue = shuffleArray(pool.map(q => q[0]));
+  state.sessionOptionMaps = {};
+  state.sessionQueue.forEach(qid => {
+    state.sessionOptionMaps[qid] = shuffleArray([0, 1, 2, 3]);
+  });
+  state.sessionAnswers = {};
+  state.idx = 0;
+}
+
+function getFiltered() {
+  if (isShuffleMode()) {
+    return state.sessionQueue.map(qid => DATA_MAP.get(qid)).filter(Boolean);
+  }
+  return RAW_DATA.filter(q => {
+    if (state.cat !== "ALL" && q[1] !== state.cat) return false;
+    if (state.mode === "flag") return q[6] !== "";
+    return true;
+  });
+}
+
+function saveState() {
+  try {
+    localStorage.setItem("solas_lsa_78_ans_v1", JSON.stringify(state.answers));
+  } catch (e) {}
+}
+
+function updateStats() {
+  const keys = Object.keys(state.answers);
+  let ok = 0, bad = 0;
+  keys.forEach(k => {
+    const q = DATA_MAP.get(Number(k));
+    if (q) {
+      if (state.answers[k] === q[4]) ok++;
+      else bad++;
+    }
+  });
+  const flagTotal = RAW_DATA.filter(q => q[6] !== "").length;
+  document.getElementById("stat-progress").textContent = `已答: ${keys.length} / ${RAW_DATA.length}`;
+  const acc = keys.length ? Math.round((ok / keys.length) * 100) : 0;
+  document.getElementById("stat-acc").textContent = `正確率: ${acc}%`;
+  document.getElementById("wrong-count").textContent = bad;
+  document.getElementById("flag-count").textContent = flagTotal;
+  document.getElementById("progress-fill").style.width = `${(keys.length / RAW_DATA.length) * 100}%`;
+}
+
+function setMode(m) {
+  state.mode = m;
+  state.idx = 0;
+  ["practice", "random", "list", "wrong", "flag"].forEach(id => {
+    const el = document.getElementById("mode-" + id);
+    if (el) el.classList.toggle("active", id === m);
+  });
+  document.getElementById("btn-reshuffle").style.display = isShuffleMode() ? "inline-block" : "none";
+  if (isShuffleMode()) buildSession(m);
+  render();
+}
+
+function applyFilter() {
+  state.cat = document.getElementById("cat-filter").value;
+  state.idx = 0;
+  if (isShuffleMode()) buildSession(state.mode);
+  render();
+}
+
+function reshuffleSession() {
+  if (!isShuffleMode()) return;
+  buildSession(state.mode);
+  render();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function openResetModal() { document.getElementById("reset-modal").classList.add("open"); }
+function closeResetModal() { document.getElementById("reset-modal").classList.remove("open"); }
+
+function confirmResetAll() {
+  state.answers = {};
+  state.sessionAnswers = {};
+  saveState();
+  state.idx = 0;
+  if (isShuffleMode()) buildSession(state.mode);
+  closeResetModal();
+  render();
+}
+
+function selectAnswer(qid, origIdx) {
+  state.answers[qid] = origIdx;
+  if (isShuffleMode()) state.sessionAnswers[qid] = origIdx;
+  saveState();
+  render();
+}
+
+function renderCard(q) {
+  const [id, cat, text, opts, ans, note, flag] = q;
+  const shuffleActive = isShuffleMode();
+  const optionOrder = (shuffleActive && state.sessionOptionMaps[id]) ? state.sessionOptionMaps[id] : [0, 1, 2, 3];
+  const userAns = shuffleActive ? state.sessionAnswers[id] : state.answers[id];
+  const answered = userAns !== undefined;
+
+  let flagHtml = "";
+  if (shuffleActive) flagHtml += `<span class="badge badge-shuffle">隨機題號＋隨機選項</span>`;
+  if (flag === "dup") flagHtml += `<span class="badge badge-dup">高頻重複考題</span>`;
+  if (flag === "upd") flagHtml += `<span class="badge badge-upd">易錯／法規提醒</span>`;
+
+  const extraMedia = id === 44 ? FLAG_SVG_Q44 : "";
+
+  const optsHtml = optionOrder.map((origIdx, displayIdx) => {
+    let cls = "opt-btn";
+    if (answered) {
+      if (origIdx === ans) cls += " correct";
+      else if (origIdx === userAns && userAns !== ans) cls += " wrong";
+    }
+    return `<button class="${cls}" onclick="selectAnswer(${id}, ${origIdx})"><span class="opt-key">${LETTERS[displayIdx]}.</span><span>${opts[origIdx]}</span></button>`;
+  }).join("");
+
+  const displayCorrectLetter = LETTERS[optionOrder.indexOf(ans)];
+  let expHtml = "";
+  if (answered || state.mode === "list" || state.mode === "flag") {
+    const expCls = flag === "upd" ? "explain-box is-upd" : (flag === "dup" ? "explain-box is-dup" : "explain-box");
+    const statusText = answered
+      ? (userAns === ans ? `✅ 答對！（本題正確選項：${displayCorrectLetter}）` : `❌ 答錯，正確答案為 ${displayCorrectLetter}`)
+      : `📖 正確答案：${displayCorrectLetter}`;
+    expHtml = `<div class="${expCls}"><strong>${statusText}</strong><br>${note}</div>`;
+  }
+
+  return `
+    <div class="q-card">
+      <div class="q-meta">
+        <span class="badge badge-num">原頁號 #${id}</span>
+        <span class="badge badge-cat">${cat}</span>
+        ${flagHtml}
+      </div>
+      <div class="q-text">${text}</div>
+      ${extraMedia}
+      <div class="options">${optsHtml}</div>
+      ${expHtml}
+    </div>`;
+}
+
+function renderSessionBar(list) {
+  const wrap = document.getElementById("session-bar-wrap");
+  if (!isShuffleMode() || !list.length) { wrap.innerHTML = ""; return; }
+  const answeredIds = Object.keys(state.sessionAnswers);
+  let sessionOk = 0;
+  answeredIds.forEach(k => {
+    const q = DATA_MAP.get(Number(k));
+    if (q && state.sessionAnswers[k] === q[4]) sessionOk++;
+  });
+  const modeLabel = state.mode === "wrong" ? "錯題重練（隨機題號＋隨機選項）" : "隨機測驗（隨機題號＋隨機選項）";
+  wrap.innerHTML = `
+    <div class="session-bar">
+      <span><strong>${modeLabel}</strong>｜本輪進度：${answeredIds.length} / ${list.length} 題（本輪答對 ${sessionOk} 題）</span>
+      <button class="btn-shuffle" style="padding:5px 12px; font-size:0.84rem;" onclick="reshuffleSession()">重新洗牌新一輪</button>
+    </div>`;
+}
+
+function render() {
+  updateStats();
+  const list = getFiltered();
+  const root = document.getElementById("quiz-root");
+  const jumpWrap = document.getElementById("jump-wrap");
+  renderSessionBar(list);
+
+  if (!list.length) {
+    const emptyMsg = state.mode === "wrong"
+      ? "目前沒有待重練的錯題！請先於「順序練習」或「隨機測驗」作答，答錯的題目會自動加入此清單。"
+      : "目前篩選條件下沒有題目。";
+    root.innerHTML = `<div class="empty-state">${emptyMsg}</div>`;
+    jumpWrap.innerHTML = "";
+    return;
+  }
+
+  if (state.mode === "list") {
+    root.innerHTML = list.map(renderCard).join("");
+    jumpWrap.innerHTML = "";
+    return;
+  }
+
+  if (state.idx >= list.length) state.idx = list.length - 1;
+  if (state.idx < 0) state.idx = 0;
+
+  const q = list[state.idx];
+  root.innerHTML = renderCard(q) + `
+    <div class="nav-bar">
+      <button onclick="move(-1)" ${state.idx === 0 ? "disabled" : ""}>← 上一題</button>
+      <span>本輪第 ${state.idx + 1} / ${list.length} 題</span>
+      <button onclick="move(1)" ${state.idx === list.length - 1 ? "disabled" : ""}>下一題 →</button>
+    </div>`;
+
+  const shuffleActive = isShuffleMode();
+  jumpWrap.innerHTML = `<div class="jump-grid">` + list.map((item, i) => {
+    const ua = shuffleActive ? state.sessionAnswers[item[0]] : state.answers[item[0]];
+    let cls = "jump-item";
+    if (i === state.idx) cls += " current";
+    if (ua !== undefined) cls += (ua === item[4] ? " done-ok" : " done-bad");
+    return `<div class="${cls}" title="原頁號 #${item[0]}" onclick="jumpTo(${i})">${item[0]}</div>`;
+  }).join("") + `</div>`;
+}
+
+function move(d) {
+  state.idx += d;
+  render();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function jumpTo(i) {
+  state.idx = i;
+  render();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+document.getElementById("reset-modal").addEventListener("click", function(e) {
+  if (e.target === this) closeResetModal();
+});
+
+render();
+</script>
+</body>
+</html>
